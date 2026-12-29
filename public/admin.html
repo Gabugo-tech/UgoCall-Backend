@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>UgoCall Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#090b10;color:#e8eaf0;min-height:100vh}
+.login{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-box{background:#0e1117;border:1px solid #1e2433;border-radius:16px;padding:40px;width:360px}
+.login-box h2{font-size:22px;margin-bottom:24px;color:#6366f1}
+input{width:100%;padding:12px;background:#131720;border:1px solid #1e2433;border-radius:10px;color:#e8eaf0;font-size:15px;margin-bottom:16px}
+input:focus{outline:none;border-color:#6366f1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;width:100%}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-red{background:#ef4444;color:#fff}
+.btn-grey{background:#1e2433;color:#8b92a5}
+.dashboard{display:none}
+.sidebar{width:220px;background:#0e1117;border-right:1px solid #1e2433;min-height:100vh;padding:24px 16px;position:fixed;top:0;left:0}
+.sidebar .logo{font-size:20px;font-weight:800;color:#6366f1;margin-bottom:32px;display:block}
+.nav-item{display:block;padding:10px 14px;border-radius:10px;color:#8b92a5;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:4px;transition:.2s}
+.nav-item:hover,.nav-item.active{background:rgba(99,102,241,.12);color:#e8eaf0}
+.main{margin-left:220px;padding:32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.topbar h1{font-size:22px;font-weight:800}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:32px}
+.stat-card{background:#0e1117;border:1px solid #1e2433;border-radius:14px;padding:22px}
+.stat-card .label{font-size:12px;color:#8b92a5;font-weight:600;letter-spacing:1px;margin-bottom:10px}
+.stat-card .value{font-size:32px;font-weight:900}
+.stat-card .value.green{color:#22c55e}
+.stat-card .value.accent{color:#6366f1}
+.stat-card .value.gold{color:#f59e0b}
+.section{background:#0e1117;border:1px solid #1e2433;border-radius:14px;overflow:hidden;margin-bottom:24px;display:none}
+.section.active{display:block}
+.section-head{padding:18px 20px;border-bottom:1px solid #1e2433;display:flex;align-items:center;justify-content:space-between}
+.section-head h3{font-size:16px;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:1px;color:#8b92a5;border-bottom:1px solid #1e2433}
+td{padding:12px 16px;font-size:13px;color:#e8eaf0;border-bottom:1px solid #0e1117}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700}
+.badge-green{background:rgba(34,197,94,.1);color:#22c55e}
+.badge-red{background:rgba(239,68,68,.1);color:#ef4444}
+.badge-yellow{background:rgba(245,158,11,.1);color:#f59e0b}
+.badge-grey{background:rgba(255,255,255,.06);color:#8b92a5}
+.empty{padding:40px;text-align:center;color:#4a5068;font-size:14px}
+#loginError{color:#ef4444;font-size:13px;margin-top:-8px;margin-bottom:12px;display:none}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginScreen">
+  <div class="login-box">
+    <h2>🎥 UgoCall Admin</h2>
+    <input type="password" id="pwdInput" placeholder="Admin password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <div id="loginError">Wrong password</div>
+    <button class="btn btn-primary" onclick="doLogin()">Login</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <div class="sidebar">
+    <span class="logo">UgoCall</span>
+    <span class="nav-item active" onclick="showTab('overview',this)">📊 Overview</span>
+    <span class="nav-item" onclick="showTab('orders',this)">🛒 Orders</span>
+    <span class="nav-item" onclick="showTab('licenses',this)">🔑 Licenses</span>
+    <span class="nav-item" onclick="showTab('contacts',this)">💬 Support</span>
+    <span class="nav-item" onclick="showTab('downloads',this)">⬇️ Downloads</span>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1 id="tabTitle">Overview</h1>
+      <button class="btn btn-grey btn-sm" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">TOTAL REVENUE</div><div class="value gold" id="sRevenue">$0</div></div>
+        <div class="stat-card"><div class="label">PAID ORDERS</div><div class="value accent" id="sOrders">0</div></div>
+        <div class="stat-card"><div class="label">ACTIVE LICENSES</div><div class="value green" id="sLicenses">0</div></div>
+        <div class="stat-card"><div class="label">APK DOWNLOADS</div><div class="value" id="sDownloads">0</div></div>
+        <div class="stat-card"><div class="label">OPEN TICKETS</div><div class="value" id="sContacts">0</div></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="section active" id="tab-orders" style="display:none">
+      <div class="section-head"><h3>Orders</h3><button class="btn btn-grey btn-sm" onclick="loadOrders()">↻ Refresh</button></div>
+      <div id="ordersBody"><div class="empty">Loading...</div></div>
+    </div>
+
+    <!-- LICENSES -->
+    <div class="section" id="tab-licenses">
+      <div class="section-head"><h3>Licenses</h3><button class="btn btn-grey btn-sm" onclick="loadLicenses()">↻ Refresh</button></div>
+      <div id="licensesBody"><div class="empty">Loading...</div></div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="section" id="tab-contacts">
+      <div class="section-head"><h3>Support Messages</h3><button class="btn btn-grey btn-sm" onclick="loadContacts()">↻ Refresh</button></div>
+      <div id="contactsBody"><div class="empty">Loading...</div></div>
+    </div>
+
+    <!-- DOWNLOADS -->
+    <div class="section" id="tab-downloads">
+      <div class="section-head"><h3>Downloads</h3></div>
+      <div id="downloadsBody"><div class="empty">Loading...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let TOKEN = '';
+const API = '/api/admin';
+
+function doLogin() {
+  TOKEN = document.getElementById('pwdInput').value;
+  fetch(`${API}/stats`, { headers: { 'x-admin-token': TOKEN } })
+    .then(r => {
+      if (!r.ok) throw new Error('bad');
+      return r.json();
+    })
+    .then(data => {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'flex';
+      document.getElementById('loginError').style.display = 'none';
+      populateStats(data);
+      loadOrders();
+    })
+    .catch(() => {
+      document.getElementById('loginError').style.display = 'block';
+    });
+}
+
+function logout() {
+  TOKEN = '';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('pwdInput').value = '';
+}
+
+function populateStats(d) {
+  document.getElementById('sRevenue').textContent = '$' + d.revenue;
+  document.getElementById('sOrders').textContent = d.totalOrders;
+  document.getElementById('sLicenses').textContent = d.totalLicenses;
+  document.getElementById('sDownloads').textContent = d.totalDownloads;
+  document.getElementById('sContacts').textContent = d.totalContacts;
+}
+
+function showTab(name, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-overview').style.display = name === 'overview' ? 'block' : 'none';
+  ['orders','licenses','contacts','downloads'].forEach(t => {
+    const s = document.getElementById('tab-' + t);
+    s.style.display = t === name ? 'block' : 'none';
+  });
+  const titles = { overview:'Overview', orders:'Orders', licenses:'Licenses', contacts:'Support Messages', downloads:'Downloads' };
+  document.getElementById('tabTitle').textContent = titles[name];
+  if (name === 'orders') loadOrders();
+  if (name === 'licenses') loadLicenses();
+  if (name === 'contacts') loadContacts();
+  if (name === 'downloads') loadDownloads();
+  // refresh stats
+  fetch(`${API}/stats`, { headers: { 'x-admin-token': TOKEN } }).then(r=>r.json()).then(populateStats);
+}
+
+function apiFetch(path) {
+  return fetch(API + path, { headers: { 'x-admin-token': TOKEN } }).then(r => r.json());
+}
+
+function apiPost(path, body) {
+  return fetch(API + path, {
+    method: 'POST',
+    headers: { 'x-admin-token': TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(r => r.json());
+}
+
+function badge(status) {
+  const map = { active:'badge-green', paid:'badge-green', expired:'badge-red', revoked:'badge-red', pending:'badge-yellow', refunded:'badge-grey', open:'badge-yellow', resolved:'badge-green' };
+  return `<span class="badge ${map[status]||'badge-grey'}">${status}</span>`;
+}
+
+function loadOrders() {
+  apiFetch('/orders').then(d => {
+    if (!d.orders || !d.orders.length) { document.getElementById('ordersBody').innerHTML = '<div class="empty">No orders yet</div>'; return; }
+    let html = '<table><tr><th>ORDER ID</th><th>EMAIL</th><th>PLAN</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr>';
+    d.orders.forEach(o => {
+      html += `<tr><td><code>${o.order_id}</code></td><td>${o.email}</td><td>${o.plan}</td><td>$${o.amount}</td><td>${badge(o.status)}</td><td>${o.created_at.substring(0,10)}</td></tr>`;
+    });
+    html += '</table>';
+    document.getElementById('ordersBody').innerHTML = html;
+  });
+}
+
+function loadLicenses() {
+  apiFetch('/licenses').then(d => {
+    if (!d.licenses || !d.licenses.length) { document.getElementById('licensesBody').innerHTML = '<div class="empty">No licenses yet</div>'; return; }
+    let html = '<table><tr><th>KEY</th><th>EMAIL</th><th>PLAN</th><th>STATUS</th><th>DEVICES</th><th>EXPIRES</th><th>ACTIONS</th></tr>';
+    d.licenses.forEach(l => {
+      const devices = JSON.parse(l.device_ids||'[]').length;
+      html += `<tr>
+        <td><code style="font-size:12px">${l.key}</code></td>
+        <td>${l.email}</td><td>${l.plan}</td><td>${badge(l.status)}</td>
+        <td>${devices}/${l.max_devices}</td>
+        <td>${l.expires_at ? l.expires_at.substring(0,10) : '∞'}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-grey btn-sm" onclick="resetDevices('${l.key}')">Reset Devices</button>
+          <button class="btn btn-red btn-sm" onclick="revokeLicense('${l.key}')">Revoke</button>
+        </td>
+      </tr>`;
+    });
+    html += '</table>';
+    document.getElementById('licensesBody').innerHTML = html;
+  });
+}
+
+function loadContacts() {
+  apiFetch('/contacts').then(d => {
+    if (!d.contacts || !d.contacts.length) { document.getElementById('contactsBody').innerHTML = '<div class="empty">No messages yet</div>'; return; }
+    let html = '<table><tr><th>NAME</th><th>EMAIL</th><th>SUBJECT</th><th>MESSAGE</th><th>STATUS</th><th>DATE</th><th>ACTION</th></tr>';
+    d.contacts.forEach(c => {
+      html += `<tr>
+        <td>${c.name}</td><td>${c.email}</td><td>${c.subject}</td>
+        <td style="max-width:260px;white-space:normal">${c.message.substring(0,120)}${c.message.length>120?'…':''}</td>
+        <td>${badge(c.status)}</td>
+        <td>${c.created_at.substring(0,10)}</td>
+        <td>${c.status==='open'?`<button class="btn btn-grey btn-sm" onclick="resolveContact(${c.id})">Resolve</button>`:''}</td>
+      </tr>`;
+    });
+    html += '</table>';
+    document.getElementById('contactsBody').innerHTML = html;
+  });
+}
+
+function loadDownloads() {
+  fetch('/api/downloads/admin/stats', { headers: { 'x-admin-token': TOKEN } })
+    .then(r => r.json()).then(d => {
+      let html = '<table><tr><th>EDITION</th><th>TOTAL DOWNLOADS</th></tr>';
+      (d.stats||[]).forEach(s => { html += `<tr><td>${s.edition}</td><td>${s.count}</td></tr>`; });
+      html += '</table>';
+      document.getElementById('downloadsBody').innerHTML = html;
+    });
+}
+
+function revokeLicense(key) {
+  if (!confirm('Revoke license ' + key + '?')) return;
+  apiPost('/licenses/revoke', { key }).then(d => { alert(d.message); loadLicenses(); });
+}
+
+function resetDevices(key) {
+  apiPost('/licenses/reset-devices', { key }).then(d => { alert(d.message); loadLicenses(); });
+}
+
+function resolveContact(id) {
+  apiPost('/contacts/resolve', { id }).then(() => loadContacts());
+}
+</script>
+</body>
+</html>
