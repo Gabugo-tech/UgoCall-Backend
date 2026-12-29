@@ -61,7 +61,11 @@ router.post('/validate', async (req, res) => {
     const { data: license, error } = await db.from('licenses')
       .select('*').eq('key', key.trim().toUpperCase()).single();
 
-    if (error || !license) return res.json({ valid: false, message: 'License key not found' });
+    if (error) {
+      console.error('[validate] Supabase error:', error.message, error.code);
+      return res.json({ valid: false, message: 'License key not found' });
+    }
+    if (!license) return res.json({ valid: false, message: 'License key not found' });
     if (license.status === 'revoked') return res.json({ valid: false, message: 'License has been revoked' });
     if (license.status === 'expired') return res.json({ valid: false, message: 'License has expired' });
 

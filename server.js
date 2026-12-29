@@ -1,6 +1,9 @@
 'use strict';
 
-require('dotenv').config();
+// Only load .env file in development — on Render, env vars come from dashboard
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
