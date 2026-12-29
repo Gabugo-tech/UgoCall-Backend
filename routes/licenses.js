@@ -7,9 +7,8 @@ const crypto  = require('crypto');
 const db      = require('../db/database');
 
 const PLANS = {
-  weekly:   { amount: 4.50,  days: 7    },
-  monthly:  { amount: 12.90, days: 30   },
-  lifetime: { amount: 39.99, days: null }
+  standard: { amount: 2000, days: 30, label: 'Standard Monthly' },
+  pro:      { amount: 10000, days: 30, label: 'Pro Monthly'      }
 };
 
 function generateKey() {
