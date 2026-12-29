@@ -19,7 +19,7 @@ const PORT = process.env.PORT || 3000;
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({
   origin: process.env.NODE_ENV === 'production'
-    ? ['https://ugocall.com', 'https://www.ugocall.com']
+    ? ['https://ugocall.vercel.app', 'https://www.ugocall.vercel.app']
     : '*',
   methods: ['GET', 'POST'],
   allowedHeaders: ['Content-Type', 'Authorization']
