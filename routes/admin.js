@@ -10,37 +10,56 @@ function auth(req, res, next) {
   next();
 }
 
-router.get('/stats', auth, (req, res) => {
-  const orders    = db.get('orders').filter({ status: 'paid' }).value();
-  const licenses  = db.get('licenses').filter({ status: 'active' }).value();
-  const downloads = db.get('downloads').value();
-  const contacts  = db.get('contacts').filter({ status: 'open' }).value();
-  const revenue   = orders.reduce((s, o) => s + o.amount, 0);
-  res.json({ totalOrders: orders.length, totalLicenses: licenses.length, totalDownloads: downloads.length, totalContacts: contacts.length, revenue: revenue.toFixed(2) });
+router.get('/stats', auth, async (req, res) => {
+  const [orders, licenses, downloads, contacts] = await Promise.all([
+    db.from('orders').select('amount').eq('status', 'paid'),
+    db.from('licenses').select('id').eq('status', 'active'),
+    db.from('downloads').select('id'),
+    db.from('contacts').select('id').eq('status', 'open')
+  ]);
+  const revenue = (orders.data || []).reduce((s, o) => s + Number(o.amount), 0);
+  res.json({
+    totalOrders: (orders.data || []).length,
+    totalLicenses: (licenses.data || []).length,
+    totalDownloads: (downloads.data || []).length,
+    totalContacts: (contacts.data || []).length,
+    revenue: revenue.toFixed(2)
+  });
 });
 
-router.get('/orders',   auth, (req, res) => res.json({ orders:   db.get('orders').value().slice().reverse() }));
-router.get('/licenses', auth, (req, res) => res.json({ licenses: db.get('licenses').value().slice().reverse() }));
-router.get('/contacts', auth, (req, res) => res.json({ contacts: db.get('contacts').value().slice().reverse() }));
+router.get('/orders', auth, async (req, res) => {
+  const { data } = await db.from('orders').select('*').order('created_at', { ascending: false });
+  res.json({ orders: data || [] });
+});
 
-router.post('/licenses/revoke', auth, (req, res) => {
+router.get('/licenses', auth, async (req, res) => {
+  const { data } = await db.from('licenses').select('*').order('created_at', { ascending: false });
+  res.json({ licenses: data || [] });
+});
+
+router.get('/contacts', auth, async (req, res) => {
+  const { data } = await db.from('contacts').select('*').order('created_at', { ascending: false });
+  res.json({ contacts: data || [] });
+});
+
+router.post('/licenses/revoke', auth, async (req, res) => {
   const { key } = req.body;
   if (!key) return res.status(400).json({ error: 'key required' });
-  db.get('licenses').find({ key }).assign({ status: 'revoked' }).write();
+  await db.from('licenses').update({ status: 'revoked' }).eq('key', key);
   res.json({ success: true, message: `License ${key} revoked` });
 });
 
-router.post('/licenses/reset-devices', auth, (req, res) => {
+router.post('/licenses/reset-devices', auth, async (req, res) => {
   const { key } = req.body;
   if (!key) return res.status(400).json({ error: 'key required' });
-  db.get('licenses').find({ key }).assign({ device_ids: [], activations: 0 }).write();
+  await db.from('licenses').update({ device_ids: [], activations: 0 }).eq('key', key);
   res.json({ success: true, message: `Devices reset for ${key}` });
 });
 
-router.post('/contacts/resolve', auth, (req, res) => {
+router.post('/contacts/resolve', auth, async (req, res) => {
   const { id } = req.body;
   if (!id) return res.status(400).json({ error: 'id required' });
-  db.get('contacts').find({ id }).assign({ status: 'resolved' }).write();
+  await db.from('contacts').update({ status: 'resolved' }).eq('id', id);
   res.json({ success: true });
 });
 

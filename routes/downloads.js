@@ -16,18 +16,18 @@ router.get('/info', (req, res) => {
   res.json({ editions: { standard: { ...APK.standard, free: true }, pro: { ...APK.pro, free: false, price_from: '$4.50/week' } } });
 });
 
-router.get('/admin/stats', (req, res) => {
-  const all = db.get('downloads').value();
-  const stats = ['standard','pro'].map(e => ({ edition: e, count: all.filter(d => d.edition === e).length }));
-  res.json({ stats, recent: all.slice(-20).reverse() });
+router.get('/admin/stats', async (req, res) => {
+  const { data } = await db.from('downloads').select('edition');
+  const stats = ['standard','pro'].map(e => ({ edition: e, count: (data||[]).filter(d => d.edition === e).length }));
+  res.json({ stats });
 });
 
-router.get('/:edition', (req, res) => {
+router.get('/:edition', async (req, res) => {
   const { edition } = req.params;
   if (!APK[edition]) return res.status(404).json({ error: 'Unknown edition' });
 
   const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-  db.get('downloads').push({ id: uuidv4(), edition, ip, user_agent: req.headers['user-agent'] || '', created_at: new Date().toISOString() }).write();
+  await db.from('downloads').insert({ edition, ip, user_agent: req.headers['user-agent'] || '' });
 
   const apkPath = path.join(__dirname, '..', 'apks', APK[edition].filename);
   if (fs.existsSync(apkPath)) {
