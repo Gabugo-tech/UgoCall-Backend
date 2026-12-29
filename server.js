@@ -68,12 +68,22 @@ app.get('/admin', (req, res) => {
 app.use('/admin', express.static(path.join(__dirname, 'public')));
 
 // ── Health check ──
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  let dbStatus = 'unknown';
+  try {
+    const db = require('./db/database');
+    const { data, error } = await db.from('licenses').select('count').limit(1);
+    dbStatus = error ? 'error: ' + error.message : 'connected ✅';
+  } catch(e) {
+    dbStatus = 'error: ' + e.message;
+  }
   res.json({
     status: 'ok',
     app: 'UgoCall Backend',
     version: '1.0.0',
-    supabase: process.env.SUPABASE_URL ? 'connected' : 'NOT CONFIGURED'
+    supabase_url: process.env.SUPABASE_URL ? 'set ✅' : 'missing ❌',
+    supabase_key: process.env.SUPABASE_KEY ? 'set ✅' : 'missing ❌',
+    db: dbStatus
   });
 });
 

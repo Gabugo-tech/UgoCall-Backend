@@ -1,17 +1,26 @@
 'use strict';
 
-const { createClient } = require('@supabase/supabase-js');
-
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_KEY;
-
-console.log('[DB] SUPABASE_URL:', url ? url.substring(0, 30) + '...' : 'NOT SET');
-console.log('[DB] SUPABASE_KEY:', key ? 'SET (' + key.length + ' chars)' : 'NOT SET');
-
-if (!url || !key) {
-  console.error('[DB] ERROR: Supabase credentials missing! Check environment variables.');
+// Load env in development only
+if (process.env.NODE_ENV !== 'production') {
+  try { require('dotenv').config(); } catch(e) {}
 }
 
-const supabase = createClient(url, key);
+const { createClient } = require('@supabase/supabase-js');
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_KEY;
+
+console.log('[Supabase] URL:', SUPABASE_URL ? SUPABASE_URL.substring(0, 35) + '...' : 'NOT SET ❌');
+console.log('[Supabase] KEY:', SUPABASE_KEY ? 'SET ✅ (' + SUPABASE_KEY.length + ' chars)' : 'NOT SET ❌');
+
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  console.error('[Supabase] FATAL: Missing credentials. All database operations will fail.');
+  console.error('[Supabase] Set SUPABASE_URL and SUPABASE_KEY in Render Environment Variables.');
+}
+
+const supabase = createClient(
+  SUPABASE_URL || 'https://placeholder.supabase.co',
+  SUPABASE_KEY || 'placeholder'
+);
 
 module.exports = supabase;
